@@ -1,0 +1,35 @@
+# R/session files
+.Rhistory
+.RData
+.Rproj.user/
+
+# logs
+*.log
+*.out
+*.err
+
+# compressed / large outputs
+*.gz
+*.zip
+*.tar
+*.tar.gz
+*.bz2
+*.parquet
+*.rds
+*.RData
+
+# GWAS/data outputs
+GWAS_output/
+results/
+fig/
+plots/
+data/
+data_tmp/
+hail_tmp/
+
+# local/private config
+.env
+*.json
+*.key
+*.pem
+.ipynb_checkpoints/
