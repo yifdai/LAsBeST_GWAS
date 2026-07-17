@@ -2,6 +2,7 @@ library(tidyverse)
 library(bigrquery)
 library(lubridate)
 library(glue)
+library(treemapify)
 
 # The below queries represent dataset AllofUsControlledTierDatasetv9 in cohort Disease at 20260707_082418.
 
@@ -18,7 +19,7 @@ person_sql = r"(
         st.birth_datetime,
         st.ethnicity_concept_id,
         dt0.concept_name AS T_DISP_ethnicity,
-        st.gender_concept_id,
+        st.gender_concept_id, 
         dt1.concept_name AS T_DISP_gender,
         st.person_id,
         st.race_concept_id,
@@ -889,37 +890,40 @@ amr_t2d_covar <- amr_matched %>%
   )
 write_tsv(amr_t2d_covar, file = ("/home/rstudio/workspace/rw-migration-aou-rw-61026167/GWAS_input/T2D/amr/amr_t2d.covar.tsv"))
 
-
-
-# just messing around with GWAS results - cadence
-gwas_chr1_amr <- read.table(
-  "~/workspace/rw-migration-aou-rw-61026167/GWAS_output/T2D/amr-output/chr1/t2d_chr1.T2D.glm.logistic.hybrid",
-  header = TRUE,
-  sep = "\t",
-  comment.char = "",
-  check.names = FALSE,
-  stringsAsFactors = FALSE
-)
-
-head(gwas_chr1)
-
-gwas_chr1_eur %>% filter(P < 0.05/1000000)
-
 plotdata <- matched %>% 
   filter(genetic_ancestry_pred %in% c("afr", "amr", "eur")) %>%
-  mutate(Ethnicity = genetic_ancestry_pred)
+  mutate(Ethnicity = toupper(genetic_ancestry_pred))
 
 pca1v2 <- ggplot(aes(x = PC1, y = PC2, color = Ethnicity), data = plotdata) + 
-  geom_point() + 
-  theme_bw()
+  geom_point() + theme_classic() + 
+  theme(plot.title=element_text(size=22,hjust=0.5,face="bold"),
+                                         axis.text = element_text(size=12,color="black"),
+                                         axis.title.y=element_text(size=12,color="black"),
+        legend.title = element_text(size = 14, face = "bold"), legend.text = element_text(size = 12),
+        legend.position="right") + labs(title="PC Analysis, Stratified by Ancestry") +
+  guides(color = guide_legend(override.aes = list(size = 8)))
 
 pca1v2
 
 ggsave("pca1v2.png")
 
+##bar plot of ancestry counts
 
+cc_clean %>% filter(!(genetic_ancestry_pred %in% c("sas","mid","eas"))) %>% 
+  group_by(genetic_ancestry_pred,T2D) %>% summarise(Count = n()) %>% 
+  ggplot(aes(area=Count,fill=Count,label=genetic_ancestry_pred,subgroup=T2D)) + 
+  geom_treemap() + geom_treemap_subgroup_border(colour = "white", size = 5) + 
+  geom_treemap_subgroup_text(place = "centre", grow = TRUE,alpha = 0.25, colour = "black",fontface = "italic") +
+  geom_treemap_text(colour = "white", place = "centre",size = 5, grow = TRUE)
 
+barplot <- cc_clean %>% filter(!(genetic_ancestry_pred %in% c("sas","mid","eas"))) %>% 
+  group_by(genetic_ancestry_pred,T2D) %>% summarise(Count = n()) %>% 
+  mutate(`Type 2 Diabetes`=as.factor(T2D),Ancestry=toupper(as.factor(genetic_ancestry_pred))) %>%
+  ggplot(aes(x=`Type 2 Diabetes`,y=Count,fill=Ancestry)) + geom_bar(position="dodge", stat="identity") +
+  labs(title="Case vs. Control Group Sizes, Stratified by Ancestry",y="Number of Individuals") + 
+  scale_x_discrete(labels = c("0" = "Control", "1" = "Case")) + theme_classic() +
+  theme(plot.title=element_text(size=20,hjust=0.5),axis.title.x = element_blank(),
+        axis.text.x = element_text(size=12,color="black"),
+        axis.title.y=element_text(size=12,color="black")) + geom_text(aes(label=Count),vjust=-0.5,position = position_dodge(width = .9))
 
-
-
-
+ggsave("ancestrybar.png")

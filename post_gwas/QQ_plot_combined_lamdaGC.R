@@ -123,10 +123,13 @@ p <- ggplot(combined_qq_df, aes(x = expected, y = observed,color=ancestry)) +
   ) +
   theme_classic() +
   theme(
-    plot.title = element_text(size = 14, face = "bold"),
+    plot.title = element_text(size = 20, face = "bold"),
     plot.subtitle = element_text(size = 10),
-    axis.text = element_text(size = 10),
-    axis.title = element_text(size = 12)
-  ) +  guides(color = guide_legend(override.aes = list(size = 4)))
+    axis.text = element_text(size = 12),
+    axis.title = element_text(size = 14),
+    legend.position = "top",
+    legend.title = element_text(size=12),
+    legend.text = element_text(size=10)
+  ) +  guides(color = guide_legend(override.aes = list(size = 8)))
 
-ggsave(out_png, p, width = 6, height = 5.5, dpi = 400)
+ggsave(out_png, p, width = 6, height = 6, dpi = 400)

@@ -289,4 +289,4 @@ dir.create(dirname(out_png), recursive = TRUE, showWarnings = FALSE)
 
 faceted <- p / p2 / p3
 
-ggsave(out_png, faceted, width = 14, height = 4, dpi = 300)
+ggsave(out_png, faceted, width = 14, height = 8, dpi = 300)

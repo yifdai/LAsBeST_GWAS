@@ -1,4 +1,5 @@
 library(knitr)
+library(tableone)
 
 head(cc_clean)
 
